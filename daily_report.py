@@ -32,11 +32,14 @@ LOG_DIR = PROJECT_DIR / "logs"
 HISTORY_FILE = DATA_DIR / "star_history.json"
 UA = "Mozilla/5.0 (X11; Linux x86_64) github-news/1.0"
 GH_API = "https://api.github.com"
-SEARCH_SLEEP = 1.2
+SEARCH_SLEEP = float(os.environ.get(
+    "GTH_SEARCH_SLEEP",
+    "1.5" if (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")) else "6.5"))
 
 CAT_LABELS = {"ai": "AI 工具", "video": "视频创作", "prod": "效率神器"}
 LABEL_TO_CAT = {v: k for k, v in CAT_LABELS.items()}
 CAT_ORDER = ["ai", "video", "prod"]
+TIER_LABELS = {"hot": "热门项目", "new": "新项目", "rise": "成长项目"}
 
 # --------------------------------------------------------------------------
 # 关键词
@@ -55,6 +58,19 @@ AI_TERMS = {
     "codex skill": 1.6, "skill": 0.5, "skills": 0.5, "model": 0.5, "models": 0.5,
     "人工智能": 1.5, "大模型": 1.5, "智能体": 1.5, "提示词": 1.3, "模型": 0.6,
     "生成式": 1.2, "ai工具": 1.5, "ai 工具": 1.5, "ai应用": 1.3, "ai 应用": 1.3,
+    # 参考 references/domain-taxonomy.md & scenario-cards.md 补充
+    "retrieval augmented generation": 1.4, "retrieval-augmented generation": 1.4,
+    "vector db": 1.0, "milvus": 0.8, "chroma": 0.8, "llamaindex": 1.2,
+    "autogen": 1.0, "crewai": 1.0, "function calling": 1.0,
+    "model context protocol": 1.2, "lora": 1.0, "qlora": 1.0, "rlhf": 1.0,
+    "peft": 1.0, "instruction tuning": 1.2, "fine-tuning": 1.2,
+    "object detection": 1.0, "yolo": 0.8, "faster rcnn": 0.8, "opencv": 0.7,
+    "paddleocr": 1.0, "tesseract": 0.9, "text recognition": 1.0,
+    "text classification": 0.9, "sentiment analysis": 0.9, "named entity recognition": 0.9,
+    "spacy": 0.8, "transformer": 0.6, "transformers": 0.8, "hugging face": 0.8,
+    "pytorch": 0.5, "tensorflow": 0.5, "multimodal": 0.8, "multi-modal": 0.8,
+    "tts": 0.9, "text to speech": 1.0, "text-to-speech": 1.0, "asr": 0.9,
+    "whisper": 1.0, "speech recognition": 1.0, "recommendation system": 0.8,
 }
 VIDEO_TERMS = {
     "video": 1.3, "videos": 1.3, "video editing": 1.8, "ffmpeg": 1.3, "subtitle": 1.3,
@@ -66,6 +82,14 @@ VIDEO_TERMS = {
     "screen recording": 1.5, "live stream": 1.0, "直播": 1.0, "avatar video": 1.3,
     "数字人": 1.3, "lip sync": 1.2, "口播": 1.5, "画风": 1.2, "运镜": 1.3,
     "转场": 1.0, "后期": 1.0, "rendering": 0.6, "渲染": 0.8, "vlog": 1.0,
+    # 参考 references/scenario-cards.md & domain-taxonomy.md 补充
+    "video editor": 1.6, "剪映": 1.4, "capcut": 1.5, "premiere": 1.0,
+    "after effects": 1.0, "视频剪辑": 1.8, "后期制作": 1.5, "voiceover": 1.2,
+    "配音": 1.4, "video generation": 1.2, "image to video": 1.3,
+    "image-to-video": 1.3, "text to video": 1.4, "text-to-video": 1.4,
+    "img2video": 1.2, "t2v": 1.0, "i2v": 1.0, "live streaming": 1.0,
+    "obs studio": 1.0, "webcam": 0.7, "字幕翻译": 1.5,
+    "subtitle translation": 1.4,
 }
 PROD_TERMS = {
     "productivity": 1.6, "效率": 1.5, "效率工具": 1.8, "obsidian": 1.3, "notion": 1.0,
@@ -82,7 +106,85 @@ PROD_TERMS = {
     "utility": 0.6, "utilities": 0.6, "小工具": 1.0, "工具": 0.4,
     "command palette": 1.2, "window manager": 1.2, "窗口管理": 1.2, "reader": 0.8,
     "阅读": 0.8, "markdown": 0.5, "搜索": 0.4, "search": 0.3,
+    # 参考 references/scenario-cards.md & domain-taxonomy.md 补充
+    "workspace": 1.0, "office": 0.8, "docx": 1.0, "powerpoint": 1.0,
+    "whiteboard": 1.1, "白板": 1.2, "kanban": 1.0, "看板": 1.0,
+    "mind map": 1.0, "思维导图": 1.2, "task management": 1.2, "任务管理": 1.3,
+    "time tracking": 1.0, "习惯打卡": 0.8, "habit tracker": 1.0, "anki": 1.0,
+    "spaced repetition": 1.1, "read later": 1.2, "稍后读": 1.2, "rss reader": 1.2,
+    "email client": 1.2, "邮件客户端": 1.2, "window management": 1.2,
+    "窗口管理": 1.2, "window manager": 1.2, "raycast": 1.0, "alfred": 1.0,
+    "clipboard manager": 1.4, "screenshot tool": 1.2, "file search": 0.8,
 }
+
+# --------------------------------------------------------------------------
+# 参考 references/scenario-cards.md & domain-taxonomy.md：场景卡片 + 技术栈
+# --------------------------------------------------------------------------
+SCENARIOS = [
+    ("RAG 知识库问答", "ai", re.compile(
+        r"\brag\b|retrieval[- ]augmented|vector database|向量数据库|知识库问答|langchain|llamaindex", re.I)),
+    ("AI Agent 开发", "ai", re.compile(
+        r"\bai agents?\b|agent framework|autogen|crewai|function calling|\bmcp\b|model context protocol|智能体", re.I)),
+    ("LLM 微调", "ai", re.compile(
+        r"fine[- ]?tun|\blora\b|\bqlora\b|\brlhf\b|instruction tuning|\bpeft\b|微调", re.I)),
+    ("图像生成", "ai", re.compile(
+        r"stable diffusion|image generation|text[- ]to[- ]image|diffusion model|文生图|ai ?绘画", re.I)),
+    ("计算机视觉", "ai", re.compile(
+        r"object detection|\byolo\b|faster r[- ]?cnn|opencv|computer vision|目标检测|计算机视觉", re.I)),
+    ("OCR 文字识别", "ai", re.compile(
+        r"\bocr\b|paddleocr|tesseract|text recognition|文字识别", re.I)),
+    ("视频字幕/翻译", "video", re.compile(r"subtitle|字幕", re.I)),
+    ("视频剪辑/后期", "video", re.compile(
+        r"video edit|video editor|ffmpeg|剪辑|后期制作|capcut|剪映|premiere|after effects", re.I)),
+    ("录屏/直播", "video", re.compile(
+        r"screen record|录屏|live stream|直播|obs studio|webcam", re.I)),
+    ("数字人/配音", "video", re.compile(
+        r"digital human|数字人|lip sync|口播|voiceover|配音|\btts\b|text[- ]to[- ]speech", re.I)),
+    ("笔记/知识管理", "prod", re.compile(
+        r"note[- ]?taking|\bnotes?\b|obsidian|notion|knowledge base|笔记|知识库|second brain|第二大脑", re.I)),
+    ("自动化/工作流", "prod", re.compile(
+        r"automation|workflow|自动化|工作流|n8n|zapier|ifttt", re.I)),
+    ("桌面效率小工具", "prod", re.compile(
+        r"clipboard|launcher|taskbar|menu bar|screenshot|window manager|剪贴板|启动器|菜单栏|截图|窗口管理", re.I)),
+]
+
+TECH_STACK_HINTS = [
+    (r"\bpython\b|\.py\b|pip install", "Python"),
+    (r"\btypescript\b|tsconfig", "TypeScript"),
+    (r"\bjavascript\b|\bnode(?:\.js)?\b|npm install", "Node.js"),
+    (r"\breact(?:js)?\b|next\.js", "React"),
+    (r"\bvue(?:\.js)?\b|nuxt", "Vue"),
+    (r"\brust\b|cargo\.toml", "Rust"),
+    (r"\bgo(?:lang)?\b|go\.mod", "Go"),
+    (r"\bjava\b|spring boot", "Java"),
+    (r"\bkotlin\b", "Kotlin"),
+    (r"\bswift(?:ui)?\b", "Swift"),
+    (r"\bflutter\b|\bdart\b", "Flutter"),
+    (r"\belectron\b", "Electron"),
+    (r"\btauri\b", "Tauri"),
+    (r"\bpytorch\b|\btorch\b", "PyTorch"),
+    (r"\btensorflow\b|\bkeras\b", "TensorFlow"),
+    (r"\btransformers?\b|hugging ?face", "Transformers"),
+    (r"\blangchain\b", "LangChain"),
+    (r"\bllamaindex\b", "LlamaIndex"),
+    (r"\bollama\b", "Ollama"),
+    (r"\bopenai\b|\bgpt-?4\b|chatgpt", "OpenAI"),
+    (r"\bclaude\b|\banthropic\b", "Claude"),
+    (r"\bdeepseek\b", "DeepSeek"),
+    (r"\bdocker\b", "Docker"),
+    (r"\bkubernetes\b|\bk8s\b", "Kubernetes"),
+    (r"\bffmpeg\b", "FFmpeg"),
+    (r"\bcomfyui\b", "ComfyUI"),
+    (r"\bobsidian\b", "Obsidian"),
+    (r"\bplaywright\b|\bpuppeteer\b", "Playwright"),
+    (r"\bmcp\b|model context protocol", "MCP"),
+]
+
+COMPLEX_DOMAIN_RE = re.compile(
+    r"llm|大模型|transformer|diffusion|kubernetes|distributed|compiler|database engine|"
+    r"\brag\b|fine[- ]?tun|rlhf|multi[- ]?agent|分布式|编译器|内核|推荐系统|推理引擎",
+    re.I)
+
 
 # --------------------------------------------------------------------------
 # 硬过滤正则（成人 / 黑客 / 刷星垃圾 / 空壳）
@@ -254,6 +356,10 @@ def classify(c):
             scores["video"] = round(scores["video"] * 0.25, 2)
             if scores["video"] <= 0:
                 scores.pop("video", None)
+    sc = detect_scenario(c)
+    if sc:
+        c["scenario"] = sc[0]
+        scores[sc[1]] = round(scores.get(sc[1], 0) + 0.3, 2)
     c["cat_scores"] = scores
     best = max(scores, key=scores.get) if scores else None
     c["primary"] = best if (best and scores[best] >= 1.0) else None
@@ -273,6 +379,159 @@ def clean_readme(text):
 
 def alnum_len(s):
     return sum(1 for ch in s if ch.isalnum())
+
+
+def detect_scenario(c):
+    """按 scenario-cards.md 的场景卡片关键词识别项目所属场景（仅看名称/简介/topics，避免 README 噪声误判）"""
+    text = " ".join([
+        c.get("name") or "", c.get("description") or "",
+        " ".join(c.get("topics") or []),
+    ])
+    for name, cat, pat in SCENARIOS:
+        if pat.search(text):
+            return name, cat
+    return None
+
+
+def classify_tier(c, now):
+    """参考 filter-criteria.md：热门=star>1000 且近 6 个月活跃；新项目=star<500 且近 30 天创建"""
+    def parse(ts):
+        if not ts:
+            return None
+        try:
+            return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        except Exception:
+            return None
+    pushed = parse(c.get("pushed_at"))
+    created = parse(c.get("created_at"))
+    pushed_days = (now - pushed).total_seconds() / 86400 if pushed else None
+    created_days = (now - created).total_seconds() / 86400 if created else None
+    if c.get("stars", 0) > 1000 and (pushed_days is None or pushed_days <= 180):
+        return "hot"
+    if c.get("stars", 0) < 500 and created_days is not None and created_days <= 30:
+        return "new"
+    return "rise"
+
+
+def learning_curve(c):
+    """学习坡度评级（参考 filter-criteria.md）：1-5 星，越低越容易上手"""
+    size = c.get("size") or 0  # GitHub 仓库大小，单位 KB
+    readme = c.get("readme_clean") or ""
+    rlen = len(readme)
+    score = 1
+    if size > 100:
+        score = 2
+    if size > 500:
+        score = 3
+    if size > 2000:
+        score = 4
+    if size > 8000:
+        score = 5
+    docs_good = rlen >= 2500 or bool(re.search(
+        r"tutorial|quick ?start|getting started|教程|入门|示例|\bexamples?\b", readme, re.I))
+    if docs_good:
+        score -= 1
+    elif rlen < 300:
+        score += 1
+    deps = len(re.findall(
+        r"pip install|npm install|yarn add|pnpm add|docker run|cargo install|go install|brew install",
+        readme, re.I))
+    if deps >= 3:
+        score += 1
+    text = " ".join([c.get("name") or "", c.get("description") or "", readme[:1200]])
+    if COMPLEX_DOMAIN_RE.search(text):
+        score += 1
+    score = max(1, min(score, 5))
+    return score, {1: "入门", 2: "初级", 3: "中级", 4: "高级", 5: "专家"}[score]
+
+
+def potential_index(c):
+    """潜力指数（参考 filter-criteria.md，新项目专用）：3-5 星"""
+    score = 3
+    if c.get("owner_type") == "Organization":
+        score += 1
+    if (c.get("stars_per_day") or 0) >= 20:
+        score += 1
+    if c.get("license") and len(c.get("readme_clean") or "") >= 1500:
+        score += 1
+    return max(3, min(score, 5))
+
+
+def extract_tech_stack(c):
+    lang = (c.get("language") or "").strip()
+    text = " ".join([
+        c.get("name") or "", c.get("description") or "",
+        " ".join(c.get("topics") or []), (c.get("readme_clean") or "")[:2000],
+    ])
+    stack = []
+    if lang:
+        stack.append(lang)
+    for pat, label in TECH_STACK_HINTS:
+        if label in stack:
+            continue
+        if re.search(pat, text, re.I):
+            stack.append(label)
+        if len(stack) >= 5:
+            break
+    return stack[:5]
+
+
+def fmt_stars_short(n):
+    n = int(n or 0)
+    if n >= 1000:
+        txt = f"{n / 1000:.1f}"
+        if txt.endswith(".0"):
+            txt = txt[:-2]
+        return txt + "k"
+    return str(n)
+
+
+def display_stars(c):
+    """参考 output-template.md：热门项目用 k 简化，新项目用原始数字"""
+    if c.get("tier") == "new":
+        return f"{int(c.get('stars') or 0):,}"
+    return fmt_stars_short(c.get("stars") or 0)
+
+
+def stars_rating(n):
+    n = max(1, min(5, int(n or 1)))
+    return "⭐" * n
+
+
+def relative_time(iso, now):
+    if not iso:
+        return "未知"
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    except Exception:
+        return "未知"
+    days = (now - dt).total_seconds() / 86400.0
+    if days < 0:
+        return "刚刚"
+    if days < 1:
+        return f"{max(int(days * 24), 1)}小时前"
+    if days < 7:
+        return f"{int(days)}天前"
+    if days < 30:
+        return f"{int(days / 7)}周前"
+    if days < 365:
+        return f"{max(int(days / 30), 1)}个月前"
+    return f"{days / 365:.1f}年前"
+
+
+def refresh_report_fields(c, now):
+    """README 抓到后重新分类，并生成报告需要的评级/技术栈/场景字段"""
+    old_primary = c.get("primary")
+    classify(c)
+    if not c.get("primary"):
+        c["primary"] = old_primary
+    sc = detect_scenario(c)
+    if sc:
+        c["scenario"] = sc[0]
+    c["learning_score"], c["learning_label"] = learning_curve(c)
+    c["potential_score"] = potential_index(c)
+    c["tech_stack"] = extract_tech_stack(c)
+    c["tier"] = classify_tier(c, now)
 
 
 # --------------------------------------------------------------------------
@@ -402,6 +661,13 @@ def fetch_all_candidates(now, fresh=False):
         ("video", f"视频 in:name,description created:>{day30} stars:>=20", 30),
         ("prod", f"productivity in:name,description,topics created:>{day30} stars:>=50", 50),
         ("prod", f"效率 in:name,description created:>{day30} stars:>=20", 30),
+        # 参考 references/search-strategy.md + scenario-cards.md：场景卡片关键词（同方向用 OR 合并）
+        ("ai", f'rag OR "ai agent" OR lora OR mcp OR autogen OR llamaindex '
+               f"in:name,description,topics created:>{day30} stars:>=30", 40),
+        ("video", f'subtitle OR "video editing" OR ffmpeg OR storyboard OR "screen recorder" OR "image to video" '
+                  f"in:name,description,topics created:>{day30} stars:>=20", 40),
+        ("prod", f'notes OR clipboard OR launcher OR automation OR workflow OR "knowledge base" '
+                 f"in:name,description,topics created:>{day30} stars:>=30", 40),
     ]
     search_count = 0
     for source, q, per in queries:
@@ -425,6 +691,13 @@ def hard_screen(c, now):
         return "fork/archived"
     if c.get("archived"):
         return "fork/archived"
+    if c.get("pushed_at"):
+        try:
+            pushed = datetime.fromisoformat(c["pushed_at"].replace("Z", "+00:00"))
+            if (now - pushed).days > 180:
+                return "inactive"
+        except Exception:
+            pass
     if ADULT_RE.search(text) or ADULT_CTX_RE.search(text):
         return "adult"
     if HACKER_RE.search(text):
@@ -460,13 +733,15 @@ def enrich_metrics(c, now, history):
             delta = max(c["stars"] - int(h["stars"]), 0)
             c["delta_24h"] = round(delta / elapsed_days) if elapsed_days > 0 else delta
     scores = classify(c)
+    c["tier"] = classify_tier(c, now)
     # 排序分：涨星速度为主，总量和方向匹配为辅
     v = max(c.get("stars_today") or 0, c.get("delta_24h") or 0, 0)
     speed = 1.2 * math.log1p(v) + 0.8 * math.log1p(min(c["stars_per_day"], 5000))
     base = 0.45 * math.log1p(c["stars"])
     rel = 0.25 * min(scores.get(c.get("primary") or "", 0), 8) if scores else 0
     trend_bonus = 0.7 if "trending" in c["sources"] else 0.0
-    c["rank_score"] = round(speed + base + rel + trend_bonus, 3)
+    tier_bonus = 0.15 if c["tier"] in ("hot", "new") else 0.0
+    c["rank_score"] = round(speed + base + rel + trend_bonus + tier_bonus, 3)
     return c
 
 
@@ -499,6 +774,8 @@ def fetch_readme(c):
             break
         tried.update(names[:2])
     c["readme_raw"] = raw or ""
+    if raw is None:
+        return "noreadme"
 
     # README 层面的成人/黑客/垃圾过滤 + 空壳检测
     low = (raw or "").lower()
@@ -731,9 +1008,23 @@ def pick_projects(survivors):
         cat_count[c.get("primary")] = cat_count.get(c.get("primary"), 0) + 1
     rest = sorted([c for c in survivors if c["full_name"] not in used],
                   key=lambda x: x.get("rank_score", 0), reverse=True)
+    # 参考 output-template.md：热门项目与潜力新项目尽量都有展示机会
+    for want in ("new", "hot"):
+        if len(picks) >= 5:
+            break
+        if any(c.get("tier") == want for c in picks):
+            continue
+        cand = next((c for c in rest
+                     if c["full_name"] not in used and c.get("tier") == want), None)
+        if cand:
+            picks.append(cand)
+            used.add(cand["full_name"])
+            cat_count[cand.get("primary")] = cat_count.get(cand.get("primary"), 0) + 1
     for c in rest:
         if len(picks) >= 5:
             break
+        if c["full_name"] in used:
+            continue
         if cat_count.get(c.get("primary"), 0) >= 2:
             continue
         picks.append(c)
@@ -764,6 +1055,7 @@ def gain_text(c):
 
 def render_report(report_date, picks, stats, prev_link, next_link):
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+    now_dt = datetime.now().astimezone()
     lines = []
     lines.append("---")
     lines.append(f"date: {report_date}")
@@ -775,14 +1067,29 @@ def render_report(report_date, picks, stats, prev_link, next_link):
     lines.append("")
     lines.append("> [!info] 今日速览")
     lines.append("> 从 GitHub 过去 24 小时涨星榜和近 30 天新项目里，按「AI 工具 / 视频创作 / 效率神器」"
-                 "筛出 5 个；成人内容、黑客工具、刷星空壳已自动剔除。")
+                 "筛出 5 个；成人内容、黑客工具、刷星空壳已自动剔除。"
+                 "每个项目附热度类型、最近更新、学习坡度（或新项目潜力指数）和核心技术栈。")
     lines.append("")
     lines.append("## 今日精选 5 个")
     lines.append("")
+    if picks:
+        lines.append("| 项目 | 方向 | 类型 | Star | 最近更新 | 学习坡度 | 潜力指数 |")
+        lines.append("|------|------|------|------|---------|---------|---------|")
+        for c, s in picks:
+            name = c.get("name") or c["full_name"].split("/")[-1]
+            cat = s.get("category") or CAT_LABELS.get(c.get("primary"), "效率神器")
+            tier = c.get("tier") or "rise"
+            pot = stars_rating(c.get("potential_score") or 3) if tier == "new" else "—"
+            lines.append(
+                f"| [{name}]({c['html_url']}) | {cat} | {TIER_LABELS.get(tier, '成长项目')} | "
+                f"{display_stars(c)} | {relative_time(c.get('pushed_at'), now_dt)} | "
+                f"{stars_rating(c.get('learning_score') or 3)} | {pot} |")
+        lines.append("")
     for i, (c, s) in enumerate(picks, 1):
         name = c.get("name") or c["full_name"].split("/")[-1]
         cat = s.get("category") or CAT_LABELS.get(c.get("primary"), "效率神器")
-        meta = [f"**{cat}**", f"⭐ {fmt_stars(c['stars'])}"]
+        tier = c.get("tier") or "rise"
+        meta = [f"**{cat}**", TIER_LABELS.get(tier, "成长项目"), f"⭐ {display_stars(c)}"]
         g = gain_text(c)
         if g:
             meta.append(g)
@@ -792,8 +1099,18 @@ def render_report(report_date, picks, stats, prev_link, next_link):
         meta.append(f"`{c['full_name']}`")
         lines.append(f"### {i}. [{name}]({c['html_url']})")
         lines.append(" · ".join(meta))
+        sub = [f"最近更新：{relative_time(c.get('pushed_at'), now_dt)}",
+               f"学习坡度 {stars_rating(c.get('learning_score') or 3)}（{c.get('learning_label', '中级')}）"]
+        if tier == "new":
+            sub.append(f"潜力指数 {stars_rating(c.get('potential_score') or 3)}")
+        if c.get("scenario"):
+            sub.append(f"场景：{c['scenario']}")
+        lines.append(" · ".join(sub))
         lines.append("")
         lines.append(f"- **它是干什么的**：{s['what']}")
+        stack = c.get("tech_stack") or []
+        if stack:
+            lines.append(f"- **核心技术栈**：{' · '.join(stack)}")
         lines.append(f"- **对我有什么用**：{s['useful']}")
         lines.append(f"- **安不安全**：{s['safe']}")
         lines.append("")
@@ -804,6 +1121,7 @@ def render_report(report_date, picks, stats, prev_link, next_link):
                  f"去重后 {stats.get('unique', 0)} 个候选")
     lines.append(f"- 剔除：成人内容 {ex.get('adult', 0)} 个、黑客/破解 {ex.get('hacker', 0)} 个、"
                  f"刷星垃圾 {ex.get('spam', 0)} 个、空壳无内容 {ex.get('nocontent', 0)} 个、"
+                 f"无 README {ex.get('noreadme', 0)} 个、长期未更新 {ex.get('inactive', 0)} 个、"
                  f"方向不符 {ex.get('irrelevant', 0)} 个、fork/归档 {ex.get('fork/archived', 0)} 个")
     lines.append(f"- 入选前候选：{stats.get('eligible', 0)} 个；摘要方式：本地规则脚本自动生成（零 token）")
     lines.append("")
@@ -909,6 +1227,7 @@ def main():
             excluded[reason] = excluded.get(reason, 0) + 1
             log(f"README 复查剔除 [{reason}] {c['full_name']}")
             continue
+        refresh_report_fields(c, now)
         survivors.append(c)
 
     # 数量不够时从剩余候选补
@@ -921,6 +1240,7 @@ def main():
             if reason:
                 excluded[reason] = excluded.get(reason, 0) + 1
                 continue
+            refresh_report_fields(c, now)
             survivors.append(c)
             if len(survivors) >= 8:
                 break
@@ -967,7 +1287,11 @@ def main():
                 "summary_mode": "rule-script",
                 "picks": [{
                     "full_name": c["full_name"], "stars": c["stars"],
-                    "category": s.get("category"),
+                    "category": s.get("category"), "tier": c.get("tier"),
+                    "learning_score": c.get("learning_score"),
+                    "potential_score": c.get("potential_score"),
+                    "scenario": c.get("scenario"),
+                    "tech_stack": c.get("tech_stack"),
                 } for c, s in picks],
             }, ensure_ascii=False, indent=2), encoding="utf-8")
         except Exception as e:

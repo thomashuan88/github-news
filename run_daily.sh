@@ -10,5 +10,5 @@ export LC_ALL="C.UTF-8"
 cd "$(dirname "$(readlink -f "$0")")"
 mkdir -p logs data
 
-exec /usr/bin/flock -n /tmp/github-treasure-hunter.lock \
+exec /usr/bin/flock -n /tmp/github-news.lock \
   /usr/bin/python3 daily_report.py "$@"

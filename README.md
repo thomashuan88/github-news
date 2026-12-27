@@ -16,7 +16,7 @@
 ## 定时任务
 
 ```
-0 7 * * * /home/thomas/projects/github-treasure-hunter/run_daily.sh >> /home/thomas/projects/github-treasure-hunter/logs/cron.log 2>&1
+0 7 * * * /home/thomas/projects/github-news/run_daily.sh >> /home/thomas/projects/github-news/logs/cron.log 2>&1
 ```
 
 系统时区 Asia/Kuala_Lumpur (+08)，即本地时间每天早上 7:00。`run_daily.sh` 里用 `flock` 防重入。
@@ -24,7 +24,7 @@
 ## 手动运行
 
 ```bash
-cd /home/thomas/projects/github-treasure-hunter
+cd /home/thomas/projects/github-news
 ./run_daily.sh                # 正常生成今天的日报（写文件，约 10 秒）
 ./run_daily.sh --dry-run      # 只在终端打印，不写文件
 ./run_daily.sh --fresh        # 忽略本地缓存，重新抓 GitHub

@@ -30,7 +30,7 @@ DATA_DIR = PROJECT_DIR / "data"
 CACHE_DIR = DATA_DIR / "cache"
 LOG_DIR = PROJECT_DIR / "logs"
 HISTORY_FILE = DATA_DIR / "star_history.json"
-UA = "Mozilla/5.0 (X11; Linux x86_64) github-treasure-hunter/1.0"
+UA = "Mozilla/5.0 (X11; Linux x86_64) github-news/1.0"
 GH_API = "https://api.github.com"
 SEARCH_SLEEP = 1.2
 

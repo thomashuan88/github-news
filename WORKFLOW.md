@@ -1,7 +1,7 @@
 # GitHub 淘金日报 · 会话流程全记录
 
 > 记录时间：2026-12-26
-> 项目目录：`/home/thomas/projects/github-treasure-hunter`
+> 项目目录：`/home/thomas/projects/github-news`
 > 产出目录：`/home/thomas/Documents/Obsidian Vault/每日呈报/`
 
 ---
@@ -22,7 +22,7 @@
 
 | 项目 | 结论 |
 |---|---|
-| 工作目录 | `/home/thomas/projects/github-treasure-hunter`（原本只有一份通用 `SKILL.md`，未改动） |
+| 工作目录 | `/home/thomas/projects/github-news`（原本只有一份通用 `SKILL.md`，未改动） |
 | Obsidian 库 | `/home/thomas/Documents/Obsidian Vault`；**原本没有「每日呈报」文件夹** → 新建 `每日呈报/` |
 | 定时服务 | `crond` 正在运行；系统时区 `Asia/Kuala_Lumpur`（+08），`0 7 * * *` 即本地早上 7 点 |
 | GitHub 访问 | 无 `gh` CLI、无 token，但 `api.github.com` 和 `github.com/trending`、`raw.githubusercontent.com` 均可直连；未登录核心 API 限速 60 次/小时、搜索 10 次/分钟 |
@@ -162,7 +162,7 @@ rank_score = 1.2*log1p(max(今日涨星, 24h涨星))
 
 ```cron
 MAILTO=""
-0 7 * * * /home/thomas/projects/github-treasure-hunter/run_daily.sh >> /home/thomas/projects/github-treasure-hunter/logs/cron.log 2>&1
+0 7 * * * /home/thomas/projects/github-news/run_daily.sh >> /home/thomas/projects/github-news/logs/cron.log 2>&1
 ```
 
 ### `run_daily.sh` 内容要点
@@ -173,7 +173,7 @@ export PATH="/usr/local/bin:/usr/bin:/bin"
 export LANG="zh_CN.UTF-8"; export LC_ALL="C.UTF-8"
 cd "$(dirname "$(readlink -f "$0")")"
 mkdir -p logs data
-exec /usr/bin/flock -n /tmp/github-treasure-hunter.lock /usr/bin/python3 daily_report.py "$@"
+exec /usr/bin/flock -n /tmp/github-news.lock /usr/bin/python3 daily_report.py "$@"
 ```
 
 ### 验证记录
@@ -221,7 +221,7 @@ exec /usr/bin/flock -n /tmp/github-treasure-hunter.lock /usr/bin/python3 daily_r
 ## 八、日常运维手册
 
 ```bash
-cd /home/thomas/projects/github-treasure-hunter
+cd /home/thomas/projects/github-news
 
 ./run_daily.sh                # 立刻生成今天的日报（会覆盖当天已有文件）
 ./run_daily.sh --dry-run      # 只打印，不写文件

@@ -1,0 +1,9 @@
+# Python 字节码缓存
+__pycache__/
+*.py[cod]
+
+# 运行缓存（GitHub API / Trending 页面缓存）
+data/cache/
+
+# 运行日志
+logs/

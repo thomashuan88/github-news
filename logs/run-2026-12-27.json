@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-27",
+  "generated_at": "2026-12-27T10:23:42.195384+08:00",
+  "stats": {
+    "trending_raw": 15,
+    "search_raw": 289,
+    "unique": 286,
+    "excluded": {
+      "irrelevant": 26,
+      "hacker": 12,
+      "adult": 11,
+      "spam": 110
+    },
+    "eligible": 127,
+    "shortlist": 12
+  },
+  "summary_mode": "rule-script",
+  "picks": [
+    {
+      "full_name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "stars": 173059,
+      "category": "AI 工具"
+    },
+    {
+      "full_name": "anomalyco/bloodshot",
+      "stars": 3058,
+      "category": "视频创作"
+    },
+    {
+      "full_name": "mrnote-ai/MRNote",
+      "stars": 4490,
+      "category": "效率神器"
+    },
+    {
+      "full_name": "alibaba/open-code-review",
+      "stars": 61928,
+      "category": "AI 工具"
+    },
+    {
+      "full_name": "Rover1218/PixelPerch",
+      "stars": 2283,
+      "category": "效率神器"
+    }
+  ]
+}

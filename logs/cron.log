@@ -1,0 +1,18 @@
+[2026-12-27 07:00:02] Trending 抓到 15 个项目
+[2026-12-27 07:00:07] Trending 补全后共 15 个候选
+[2026-12-27 07:00:10] 搜索 [created:>2026-12-20 stars:>=30] -> 100 条 (total 2102)
+[2026-12-27 07:00:12] 搜索 [AI in:name,description,topics created:>2026-11-27 stars:>=] -> 50 条 (total 655)
+[2026-12-27 07:00:15] 搜索 [video in:name,description,topics created:>2026-11-27 stars] -> 50 条 (total 348)
+[2026-12-27 07:00:17] 搜索 [视频 in:name,description created:>2026-11-27 stars:>=20] -> 30 条 (total 90)
+[2026-12-27 07:00:19] 搜索 [productivity in:name,description,topics created:>2026-11-2] -> 50 条 (total 126)
+[2026-12-27 07:00:21] 搜索 [效率 in:name,description created:>2026-11-27 stars:>=20] -> 9 条 (total 9)
+[2026-12-27 07:00:22] 搜索共返回 289 条，去重后候选池 286 个
+[2026-12-27 07:00:24] 硬过滤后方向相关候选 147 个；剔除统计 {'irrelevant': 31, 'hacker': 12, 'adult': 11, 'spam': 85}
+[2026-12-27 07:01:05] AI 摘要来源：freehand CLI
+[2026-12-27 07:01:05] 日报已写入：/home/thomas/Documents/Obsidian Vault/每日呈报/2026-12-27-GitHub淘金日报.md
+[2026-12-27 07:01:05] 完成：入选 5 个，AI摘要=是
+[2026-12-27 07:01:05]   - [AI 工具] nextlevelbuilder/ui-ux-pro-max-skill ★172933
+[2026-12-27 07:01:05]   - [AI 工具] alibaba/open-code-review ★61861
+[2026-12-27 07:01:05]   - [视频创作] garycaogan/gary-hometown-3d ★379
+[2026-12-27 07:01:05]   - [效率神器] mrnote-ai/MRNote ★4450
+[2026-12-27 07:01:05]   - [效率神器] Rover1218/PixelPerch ★2276
